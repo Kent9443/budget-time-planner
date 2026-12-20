@@ -1,0 +1,11 @@
+# Personal local study data (auto-created by the app)
+planner_data.json
+
+# Environment variables / API keys
+.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
