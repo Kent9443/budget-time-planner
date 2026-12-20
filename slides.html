@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget & Leftover-Time Study Planner — AI Class Presentation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    overflow: hidden;
+  }
+
+  /* Slides */
+  #deck {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    perspective: 1000px;
+  }
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    padding: 48px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(1000px) scale(0.95);
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    border-radius: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 1;
+  }
+  .slide.prev {
+    transform: translateX(-1000px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  h1 { font-size: 3rem; line-height: 1.1; margin-bottom: 12px; letter-spacing: -1px; }
+  h2 { font-size: 1.75rem; margin-bottom: 16px; color: #38bdf8; }
+  p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 12px; color: #cbd5e1; }
+  .sub { font-size: 1.25rem; color: #94a3b8; margin-top: 8px; }
+
+  .chip {
+    display: inline-block;
+    background: #334155;
+    color: #94a3b8;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    margin: 4px 8px 4px 0;
+  }
+  .chip.ai { background: #0f766e; color: #ccfbf1; }
+  .chip.streamlit { background: #7c3aed; color: #f3e8ff; }
+  .chip.offline { background: #b45309; color: #fff7ed; }
+
+  ul { list-style: none; margin-top: 16px; }
+  li { margin-bottom: 10px; font-size: 1.1rem; color: #cbd5e1; padding-left: 24px; position: relative; }
+  li::before { content: "➜"; position: absolute; left: 0; color: #38bdf8; font-weight: bold; }
+
+  .code {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+    color: #a5f3fc;
+    margin-top: 16px;
+    overflow-x: auto;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  .card {
+    background: #334155;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #475569;
+  }
+  .card h3 { color: #38bdf8; margin-bottom: 8px; font-size: 1.1rem; }
+
+  .footer {
+    position: absolute;
+    bottom: 24px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    pointer-events: none;
+  }
+  .slide-counter { font-weight: 600; color: #94a3b8; }
+
+  /* Controls */
+  #controls {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    z-index: 100;
+  }
+  #deck:hover #controls { opacity: 1; }
+  button {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+  }
+  button:hover { background: #7dd3fc; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  @media (max-width: 768px) {
+    .slide { padding: 32px 24px; }
+    h1 { font-size: 2rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide active" id="s1">
+    <div style="font-size:1.5rem; color:#38bdf8; font-weight:700; margin-bottom:16px;">AI in Practice — Final Project</div>
+    <h1>Budget &amp; Leftover-Time Study Planner</h1>
+    <div class="sub">An 18-year-old's AI project for real student life. No corporate buzzwords, just tonight's homework.</div>
+    <div style="margin-top:24px;">
+      <span class="chip streamlit">Streamlit</span>
+      <span class="chip ai">Gemini AI (optional)</span>
+      <span class="chip offline">100% offline fallback</span>
+    </div>
+  </div>
+
+  <!-- Slide 2: The Problem -->
+  <div class="slide" id="s2">
+    <h2>The problem I actually had</h2>
+    <ul>
+      <li>3 PM: "I have so much to do, but where do I start?"</li>
+      <li>11 PM: "Wait, I only have 45 minutes left before I need to sleep."</li>
+      <li>$0 left: boba run killed the weekly budget again</li>
+      <li>AI tools either need a credit card or crash when the internet drops</li>
+    </ul>
+    <div style="margin-top:24px; font-size:1rem; color:#94a3b8;">So I built something that fits in my actual life, not a productivity guru's life.</div>
+  </div>
+
+  <!-- Slide 3: What I Built -->
+  <div class="slide" id="s3">
+    <h2>What I built</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>📝 Task Input + JSON Storage</h3>
+        <p style="font-size:0.95rem;">Add assignments with deadline, difficulty, priority, and time estimate. Saves to local JSON — zero database setup.</p>
+      </div>
+      <div class="card">
+        <h3>⏱️ Leftover-Time Scheduler</h3>
+        <p style="font-size:0.95rem;">Energy-based ordering, strict time cap (never overflows your free time), partial blocks for big tasks, auto chill breaks.</p>
+      </div>
+      <div class="card">
+        <h3>💸 Money Check</h3>
+        <p style="font-size:0.95rem;">Planned coffee/snacks/printing vs. remaining budget. Casual warnings when you're about to go broke.</p>
+      </div>
+      <div class="card">
+        <h3>🤖 AI Study Coach</h3>
+        <p style="font-size:0.95rem;">Gemini vibe check + study tip — but if there's no key, bad key, or no internet, it falls back to rule-based advice instantly.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: The AI Part -->
+  <div class="slide" id="s4">
+    <h2>The "AI" part (and why it doesn't break)</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>✨ When Gemini works</h3>
+        <ul style="font-size:0.95rem;">
+          <li>Casual vibe blurb for tonight's schedule</li>
+          <li>Study tip tailored to your first block + energy</li>
+          <li>Budget nudge in student language</li>
+          <li>Returns clean JSON</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔌 When Gemini doesn't</h3>
+        <ul style="font-size:0.95rem;">
+          <li>No API key → built-in coach</li>
+          <li>Bad key / quota exceeded → built-in coach</li>
+          <li>No internet → built-in coach</li>
+          <li>Malformed JSON → built-in coach</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code">fallback_reason: "error" → rule-based coach<br>use_ai: false → no network call ever</div>
+    <p style="margin-top:20px; font-size:1rem; color:#94a3b8;">AI is a bonus, not a dependency. The demo never dies.</p>
+  </div>
+
+  <!-- Slide 5: Scheduler Logic -->
+  <div class="slide" id="s5">
+    <h2>How the scheduler thinks</h2>
+    <ul>
+      <li><strong>Urgency:</strong> Overdue = 100 pts, Due today = 90, Tomorrow = 75… sooner = higher</li>
+      <li><strong>Energy fit:</strong> High energy → hard tasks first. Low energy → quick warm-ups first</li>
+      <li><strong>Strict cap:</strong> Study + breaks ≤ your free minutes. Never overflows.</li>
+      <li><strong>Partial blocks:</strong> "Make a dent in Econ — 30 min" if the task is too big</li>
+      <li><strong>Chill breaks:</strong> 0–10 min, only between study blocks (never trailing)</li>
+    </ul>
+    <div style="margin-top:24px;">
+      <span class="chip">free time = 0 → "Take the night off"</span>
+      <span class="chip">all tasks done → "Enjoy the guilt-free evening"</span>
+    </div>
+  </div>
+
+  <!-- Slide 6: Live Demo -->
+  <div class="slide" id="s6">
+    <h2>Live demo</h2>
+    <p>I'll run it locally on my laptop (Streamlit) so you can see it actually work:</p>
+    <div class="code">pip install -r requirements.txt<br>streamlit run app.py</div>
+    <div style="margin-top:24px;">
+      <span class="chip">📝 Tasks tab — add &amp; check off assignments</span><br>
+      <span class="chip">⏱️ Tonight's Plan — time-blocked schedule + AI vibe check</span><br>
+      <span class="chip">💸 Money Check — coffee vs. budget heads-up</span>
+    </div>
+    <p style="margin-top:24px; font-size:1rem; color:#94a3b8;">Website &amp; code: github.com/Kent9443/budget-time-planner</p>
+  </div>
+
+  <!-- Slide 7: What I Learned -->
+  <div class="slide" id="s7">
+    <h2>What I learned about AI</h2>
+    <ul>
+      <li><strong>Fallbacks save demos.</strong> Build the offline version first, add AI on top.</strong></li>
+      <li><strong>API keys are fragile.</strong> Bad key, quota, no internet — plan for all of them.</li>
+      <li><strong>Simple weights beat complex models.</strong> Urgency + energy scoring is explainable in a presentation.</li>
+      <li><strong>Keep the copy human.</strong> "Schedule's a little cooked" lands better than "Optimize your productivity synergy."</li>
+    </ul>
+    <div style="margin-top:24px; font-size:1.1rem; color:#38bdf8; font-weight:700;">Build for real life, not for a demo that only works with perfect Wi-Fi.</div>
+  </div>
+
+  <!-- Slide 8: Thanks -->
+  <div class="slide" id="s8">
+    <h2>Thanks!</h2>
+    <p style="font-size:1.4rem; margin-bottom:24px;">Questions?</p>
+    <div class="code">https://github.com/Kent9443/budget-time-planner</div>
+    <p style="margin-top:24px; font-size:1rem; color:#94a3b8;">Built by Kent3234 · Budget &amp; Leftover-Time Study Planner · AI Course Final Project</p>
+  </div>
+
+</div>
+
+<div id="controls">
+  <button id="prevBtn">← Prev</button>
+  <span id="slideNum" style="color:#94a3b8; font-weight:600; margin:0 12px;">1 / 8</span>
+  <button id="nextBtn">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  const total = slides.length;
+
+  function showSlide(n) {
+    if (n < 0) n = 0;
+    if (n >= total) n = total - 1;
+    current = n;
+
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i < current) s.classList.add('prev');
+    });
+    slides[current].classList.add('active');
+
+    document.getElementById('slideNum').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total - 1;
+  }
+
+  document.getElementById('prevBtn').onclick = () => showSlide(current - 1);
+  document.getElementById('nextBtn').onclick = () => showSlide(current + 1);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') showSlide(current + 1);
+    if (e.key === 'ArrowLeft') showSlide(current - 1);
+  });
+
+  // Touch swipe
+  let startX = 0;
+  document.getElementById('deck').addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; });
+  document.getElementById('deck').addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0].clientX;
+    if (startX - endX > 50) showSlide(current + 1);
+    if (endX - startX > 50) showSlide(current - 1);
+  });
+
+  showSlide(0);
+</script>
+
+</body>
+</html>
